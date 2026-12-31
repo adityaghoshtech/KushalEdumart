@@ -186,6 +186,17 @@ try {
     await page.evaluate(() => document.fonts.ready)
     for (const width of widths) {
       await page.setViewportSize({ width, height: width > 1000 ? 1000 : 885 })
+      // Allow the responsive chart's ResizeObserver to apply the new viewport.
+      if (route === '/admin/dashboard') {
+        await page.evaluate(
+          () =>
+            new Promise((done) =>
+              requestAnimationFrame(() =>
+                requestAnimationFrame(() => done(true)),
+              ),
+            ),
+        )
+      }
       const overflow = await page.evaluate(() => {
         const root = document.documentElement
         return root.scrollWidth > innerWidth + 1

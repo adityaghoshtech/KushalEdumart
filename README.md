@@ -60,3 +60,13 @@ Browser tests use /usr/bin/chromium, an executable specified by CHROME, or Playw
 Export selected or filtered products first. Each row has ID, name and record columns. The record column is the canonical JSON representation, including all variants and image paths. Edit that column when importing. Keep an existing ID to update it or use a new unique ID and SKU to add a product. Imports are validated as one batch of up to 200 records under 1 MB. Image references must already exist in Media.
 
 See [INTEGRATION.md](INTEGRATION.md) for the API boundary and launch checklist.
+
+### Vercel deployment
+
+Set the project root to the folder containing package.json, api, server and vercel.json. Use the Vite preset. The checked-in vercel.json runs npm run build and publishes only dist/client. Disable any conflicting dashboard overrides. There is no separate start command on Vercel.
+
+The local server entry starts Express and Vite on your computer. The Vercel entry at api/store.js imports the compiled Express gateway without starting a listener. Rewrites route /gateway and /uploads to this function before falling back to index.html for React Router. Keep dist/server and dist/shared out of the public directory.
+
+After pushing the fix, open the deployment for the correct branch in Vercel. Verify / and a direct refresh on /products. Check that /gateway/catalogue returns JSON, and /gateway/admin returns 401 in a signed-out browser. A feature branch typically produces a Preview deployment. The Production domain changes only when a production deployment for the desired commit is active. No merge to main is necessary to inspect a preview.
+
+On Vercel, leave credentials and database settings empty for sample data. Demo state, uploaded demo photos and sessions live in function memory and may reset across instances. Configured-mode file uploads are disabled on Vercel until durable object storage is connected. The local server retains its existing upload behaviour. Before collecting real inquiries, connect shared session storage and persistent customer data, and complete INTEGRATION.md.
